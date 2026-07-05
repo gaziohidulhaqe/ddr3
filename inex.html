@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গণভোট ও সংস্কার প্রস্তাবনা</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .vote-card { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h2 { color: #333; margin-bottom: 20px; }
+        input[type="text"] { width: 100%; padding: 10px; margin: 15px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 15px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .yes { background-color: #27ae60; color: white; }
+        .yes:hover { background-color: #219150; }
+        .no { background-color: #e74c3c; color: white; }
+        .no:hover { background-color: #c0392b; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="vote-card">
+    <h2>আপনার মতামত দিন</h2>
+    <p>জুলাই সনদ ও সংবিধান সংস্কারে আপনি কি সক্রিয়ভাবে অংশগ্রহণ করতে ইচ্ছুক?</p>
+    
+    <input type="text" id="phone" placeholder="আপনার মোবাইল নম্বর লিখুন" required>
+    
+    <div class="btn-group">
+        <button class="btn yes" onclick="castVote('হ্যাঁ')"><i class="fas fa-check-circle"></i> হ্যাঁ</button>
+        <button class="btn no" onclick="castVote('না')"><i class="fas fa-times-circle"></i> না</button>
+    </div>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+    function castVote(choice) {
+        const phone = document.getElementById('phone').value;
+        const resultDiv = document.getElementById('result');
+
+        // মোবাইল নম্বর যাচাই (১১ সংখ্যার নম্বর)
+        if (phone.length < 11 || isNaN(phone)) {
+            resultDiv.style.color = '#e74c3c';
+            resultDiv.innerHTML = 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।';
+            return;
+        }
+
+        // ভোট সংরক্ষণের জন্য অবজেক্ট তৈরি
+        const voteData = {
+            phone: phone,
+            choice: choice,
+            timestamp: new Date().toLocaleString()
+        };
+
+        // লোকাল স্টোরেজে ভোট জমা রাখা
+        let votes = JSON.parse(localStorage.getItem('userVotes') || '[]');
+        votes.push(voteData);
+        localStorage.setItem('userVotes', JSON.stringify(votes));
+
+        // ফলাফল দেখানো
+        resultDiv.style.color = '#27ae60';
+        resultDiv.innerHTML = `ধন্যবাদ! আপনার "${choice}" ভোটটি গৃহীত হয়েছে।`;
+        document.getElementById('phone').value = ''; // ইনপুট খালি করা
+        
+        console.log("সংগৃহীত ভোটসমূহ:", votes); // কনসোলে ভোটগুলো দেখা যাবে
+    }
+</script>
+
+</body>
+</html>
